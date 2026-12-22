@@ -1,6 +1,7 @@
 name: Release
 
 on:
+  pull_request:
   workflow_dispatch:
     inputs:
       publish:
@@ -218,7 +219,7 @@ jobs:
           path: dist
 
   publish-test:
-    if: ${{ github.event.inputs.publish != 'true' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.publish != 'true' }}
     needs: [macos, windows, linux, linux-cross, musllinux, musllinux-cross]
     name: Publish to PyPI Test
     environment:
