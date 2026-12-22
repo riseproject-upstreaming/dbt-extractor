@@ -1,6 +1,7 @@
 name: Release
 
 on:
+  pull_request:
   workflow_dispatch:
     inputs:
       publish:
@@ -9,10 +10,11 @@ on:
         default: "false"
 
 env:
-  python-version: "3.9"
+  python-version: "3.12"
 
 jobs:
   macos:
+    if: false
     runs-on: macos-latest
     steps:
       - name: Checkout
@@ -31,7 +33,7 @@ jobs:
           default: true
 
       - name: Build wheels - x86_64
-        uses: PyO3/maturin-action@86b9d133d34bc1b40018696f782949dac11bd380 # PyO3/maturin-action@v1
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # PyO3/maturin-action@v1
         # NOTE: This build step also generates the source distribution (sdist),
         # so if it is removed we will need to generate that on another of the
         # build steps.
@@ -41,7 +43,7 @@ jobs:
           args: --release --out dist --sdist
 
       - name: Build wheels - universal2
-        uses: PyO3/maturin-action@86b9d133d34bc1b40018696f782949dac11bd380 # PyO3/maturin-action@v1
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # PyO3/maturin-action@v1
         with:
           args: --release --target universal2-apple-darwin --out dist
 
@@ -79,7 +81,7 @@ jobs:
           default: true
 
       - name: Build wheels
-        uses: PyO3/maturin-action@86b9d133d34bc1b40018696f782949dac11bd380 # PyO3/maturin-action@v1
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # PyO3/maturin-action@v1
         with:
           target: ${{ matrix.target }}
           args: --release --out dist
@@ -96,7 +98,7 @@ jobs:
           path: dist
 
   linux:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         target: [x86_64, i686]
@@ -111,7 +113,7 @@ jobs:
           architecture: x64
 
       - name: Build wheels
-        uses: PyO3/maturin-action@86b9d133d34bc1b40018696f782949dac11bd380 # PyO3/maturin-action@v1
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # PyO3/maturin-action@v1
         with:
           target: ${{ matrix.target }}
           manylinux: auto
@@ -133,7 +135,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        target: [aarch64, armv7, s390x, ppc64le, ppc64]
+        target: [aarch64, armv7, s390x, ppc64le, ppc64, riscv64]
     steps:
       - name: "Chekout repo"
         uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # actions/checkout@v4
@@ -144,7 +146,7 @@ jobs:
           python-version: ${{ env.python-version }}
 
       - name: Build wheels
-        uses: PyO3/maturin-action@86b9d133d34bc1b40018696f782949dac11bd380 # PyO3/maturin-action@v1
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # PyO3/maturin-action@v1
         with:
           target: ${{ matrix.target }}
           manylinux: auto
@@ -174,7 +176,7 @@ jobs:
           architecture: x64
 
       - name: Build wheels
-        uses: PyO3/maturin-action@86b9d133d34bc1b40018696f782949dac11bd380 # PyO3/maturin-action@v1
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # PyO3/maturin-action@v1
         with:
           target: ${{ matrix.target }}
           manylinux: musllinux_1_2
@@ -205,7 +207,7 @@ jobs:
             python-version: ${{ env.python-version }}
 
       - name: Build wheels
-        uses: PyO3/maturin-action@86b9d133d34bc1b40018696f782949dac11bd380 # PyO3/maturin-action@v1
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # PyO3/maturin-action@v1
         with:
           target: ${{ matrix.platform.target }}
           manylinux: musllinux_1_2
@@ -218,7 +220,7 @@ jobs:
           path: dist
 
   publish-test:
-    if: ${{ github.event.inputs.publish != 'true' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.publish != 'true' }}
     needs: [macos, windows, linux, linux-cross, musllinux, musllinux-cross]
     name: Publish to PyPI Test
     environment:
